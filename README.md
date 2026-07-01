@@ -382,3 +382,7 @@ resource "aws_db_instance" "postgres" {
 #
 # For production, backend would use RDS PostgreSQL instead of SQLite.
 ```
+## Output
+<img width="942" height="452" alt="image" src="https://github.com/user-attachments/assets/77bc3a02-76cf-4eb9-8a08-3ec1c3ab8951" />
+<img width="956" height="476" alt="image" src="https://github.com/user-attachments/assets/1d0d5eba-80ed-4da6-bacc-27f7560314c4" />
+
