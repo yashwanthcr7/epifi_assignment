@@ -8,7 +8,7 @@ The project is intentionally kept simple as an MVP and can be started locally wi
 
 ---
 
-## Tech Stack
+## 1. Tech Stack
 
 - Backend: Node.js, Express
 - Frontend: React + Vite
@@ -89,7 +89,7 @@ Docker Compose version v2.x.x
 
 ---
 
-## End-to-End Local Run Procedure
+## 2. End-to-End Local Run Procedure
 
 Follow these steps to run the application locally after cloning the GitHub repository.
 
@@ -153,7 +153,7 @@ You should see the **Simple Uptime Monitor** dashboard.
 
 ---
 
-## How to Test UP and DOWN Status from Browser
+## 3. How to Test UP and DOWN Status from Browser
 
 The engineering team can verify the application directly from the frontend dashboard.
 
@@ -303,4 +303,82 @@ docker compose down -v
 ```bash
 docker compose down
 docker compose up --build -d
+```
+---
+
+## 4. Deployment Sketch
+
+For a simple MVP cloud deployment, I would deploy this application using container-based services.
+
+### Example AWS Topology
+
+```text
+User
+ ↓
+Route53 DNS
+ ↓
+Application Load Balancer
+ ↓
+Frontend container service
+ ↓
+Backend API container service
+ ↓
+Database
+```
+
+### Recommended AWS Services
+
+- Amazon ECR for storing backend and frontend Docker images
+- Amazon ECS Fargate for running backend and frontend containers
+- Application Load Balancer for routing traffic
+- Amazon RDS PostgreSQL for persistent database storage
+- Amazon CloudWatch for logs
+- Route53 for DNS management
+
+For local MVP development, SQLite is acceptable. For cloud deployment, I would replace SQLite with PostgreSQL on RDS because containers are ephemeral and local container storage is not reliable for production persistence.
+
+---
+
+## Hypothetical Terraform Sketch
+
+```hcl
+resource "aws_ecs_cluster" "main" {
+  name = "uptime-monitor-cluster"
+}
+
+resource "aws_ecr_repository" "backend" {
+  name = "uptime-monitor-backend"
+}
+
+resource "aws_ecr_repository" "frontend" {
+  name = "uptime-monitor-frontend"
+}
+
+resource "aws_lb" "app" {
+  name               = "uptime-monitor-alb"
+  load_balancer_type = "application"
+  subnets            = var.public_subnets
+  security_groups    = [var.alb_security_group_id]
+}
+
+resource "aws_db_instance" "postgres" {
+  identifier          = "uptime-monitor-db"
+  engine              = "postgres"
+  instance_class      = "db.t3.micro"
+  allocated_storage   = 20
+  db_name             = "uptimemonitor"
+  username            = var.db_username
+  password            = var.db_password
+  skip_final_snapshot = true
+}
+
+# ECS Fargate services would run:
+# - frontend container
+# - backend API container
+#
+# ALB routing example:
+# - /      -> frontend service
+# - /api/* -> backend service
+#
+# For production, backend would use RDS PostgreSQL instead of SQLite.
 ```
